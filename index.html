@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Element Vases — Heart Collection</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap"
+        rel="stylesheet" />
+
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+
+    <style>
+        /* ─── ROOT ───────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --ink: #0d0b09;
+            --paper: #f0ebe2;
+            --cream: #d8cfbf;
+            --brass: #b89b72;
+            --dim: #5a5248;
+            --rule: rgba(184, 155, 114, 0.3);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--ink);
+            color: var(--paper);
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        /* Grain overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 128px;
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade {
+            animation: fadeUp 1s ease forwards;
+            opacity: 0;
+        }
+
+        .fade-1 {
+            animation-delay: 0.1s;
+        }
+
+        .fade-2 {
+            animation-delay: 0.3s;
+        }
+
+        .fade-3 {
+            animation-delay: 0.55s;
+        }
+
+        .fade-4 {
+            animation-delay: 0.8s;
+        }
+
+        .fade-5 {
+            animation-delay: 1.05s;
+        }
+
+        /* ─── NAV ────────────────────────────────────────── */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 56px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo img {
+            height: 40px;
+            width: auto;
+            filter: invert(1) brightness(0.85);
+        }
+
+        .nav-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            font-weight: 300;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--paper);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--paper);
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        /* ─── HERO ───────────────────────────────────────── */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+        }
+
+        .hero-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 64px 80px;
+            z-index: 2;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.68rem;
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--brass);
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(4rem, 7vw, 7.5rem);
+            font-weight: 300;
+            line-height: 0.92;
+            color: var(--paper);
+            margin-bottom: 32px;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--brass);
+        }
+
+        .hero-sub {
+            font-size: 0.82rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--cream);
+            opacity: 0.6;
+            max-width: 340px;
+            margin-bottom: 48px;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+            color: var(--paper);
+            font-size: 0.78rem;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .hero-cta::after {
+            content: '';
+            display: block;
+            width: 48px;
+            height: 1px;
+            background: var(--brass);
+            transition: width 0.4s;
+        }
+
+        .hero-cta:hover::after {
+            width: 80px;
+        }
+
+        .hero-visual {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: grayscale(30%) brightness(0.5);
+        }
+
+        /* Vertical rule divider */
+        .hero::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 15%;
+            bottom: 10%;
+            width: 1px;
+            background: var(--rule);
+            z-index: 3;
+        }
+
+        /* ─── MARQUEE STRIP ──────────────────────────────── */
+        .marquee-strip {
+            overflow: hidden;
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+            padding: 14px 0;
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marquee-inner {
+            display: flex;
+            white-space: nowrap;
+            animation: marquee 28s linear infinite;
+            width: max-content;
+        }
+
+        .marquee-inner span {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            color: var(--brass);
+            padding: 0 40px;
+        }
+
+        .marquee-inner .dot {
+            font-style: normal;
+            color: var(--dim);
+            font-size: 0.5rem;
+            vertical-align: middle;
+        }
+
+        /* ─── PRODUCT SECTION ────────────────────────────── */
+        .product {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 90vh;
+        }
+
+        .viewer-col {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: #111009;
+            padding: 0;
+        }
+
+        .drag-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            letter-spacing: 0.35em;
+            color: var(--dim);
+            text-transform: uppercase;
+            text-align: center;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+            background: transparent;
+            --poster-color: transparent;
+        }
+
+        .info-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 72px;
+            border-left: 1px solid var(--rule);
+        }
+
+        .product-number {
+            font-size: 0.65rem;
+            letter-spacing: 0.4em;
+            color: var(--brass);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .product-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(3rem, 5vw, 5.5rem);
+            font-weight: 300;
+            line-height: 0.95;
+            color: var(--paper);
+            margin-bottom: 12px;
+        }
+
+        .product-name em {
+            font-style: italic;
+            display: block;
+        }
+
+        .product-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--brass);
+            margin: 32px 0;
+        }
+
+        .product-desc {
+            font-size: 0.88rem;
+            line-height: 1.9;
+            color: var(--cream);
+            opacity: 0.65;
+            max-width: 380px;
+            margin-bottom: 48px;
+        }
+
+        /* Specs table */
+        .specs {
+            border-top: 1px solid var(--rule);
+            margin-bottom: 48px;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--rule);
+            font-size: 0.8rem;
+        }
+
+        .spec-row .key {
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-size: 0.68rem;
+            color: var(--dim);
+        }
+
+        .spec-row .val {
+            color: var(--cream);
+            font-weight: 300;
+        }
+
+        .price-line {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .price-amount {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.2rem;
+            font-weight: 300;
+            color: var(--paper);
+            line-height: 1;
+        }
+
+        .price-currency {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--dim);
+            text-transform: uppercase;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-add {
+            flex: 1;
+            padding: 16px 24px;
+            background: var(--brass);
+            color: var(--ink);
+            border: none;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+
+        .btn-add:hover {
+            background: var(--paper);
+        }
+
+        .btn-save {
+            padding: 16px 22px;
+            background: transparent;
+            color: var(--cream);
+            border: 1px solid var(--rule);
+            font-family: 'Jost', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: border-color 0.25s, color 0.25s;
+        }
+
+        .btn-save:hover {
+            border-color: var(--brass);
+            color: var(--brass);
+        }
+
+        /* ─── GALLERY ────────────────────────────────────── */
+        .gallery {
+            padding: 100px 56px;
+            border-top: 1px solid var(--rule);
+        }
+
+        .gallery-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 56px;
+        }
+
+        .gallery-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 300;
+            color: var(--paper);
+            line-height: 1.1;
+        }
+
+        .gallery-title em {
+            font-style: italic;
+        }
+
+        .gallery-label {
+            font-size: 0.68rem;
+            letter-spacing: 0.3em;
+            color: var(--dim);
+            text-transform: uppercase;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            grid-template-rows: 300px 240px;
+            gap: 12px;
+        }
+
+        .g-item {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .g-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: grayscale(15%) brightness(0.75);
+            transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.4s;
+        }
+
+        .g-item:hover img {
+            transform: scale(1.04);
+            filter: grayscale(0%) brightness(0.92);
+        }
+
+        .g-item.tall {
+            grid-row: span 2;
+        }
+
+        .g-item .caption {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            font-size: 0.6rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--paper);
+            opacity: 0.45;
+        }
+
+        /* ─── FOOTER ─────────────────────────────────────── */
+        footer {
+            border-top: 1px solid var(--rule);
+            padding: 40px 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            font-weight: 300;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        .footer-copy {
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            color: var(--dim);
+        }
+
+        /* ─── RESPONSIVE ─────────────────────────────────── */
+        @media (max-width: 960px) {
+            nav {
+                padding: 24px 28px;
+            }
+
+            .nav-links {
+                gap: 24px;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+
+            .hero::before {
+                display: none;
+            }
+
+            .hero-text {
+                padding: 140px 28px 80px;
+            }
+
+            .product {
+                grid-template-columns: 1fr;
+            }
+
+            .viewer-col {
+                padding: 60px 28px;
+                min-height: 60vw;
+            }
+
+            .info-col {
+                padding: 60px 28px;
+                border-left: none;
+                border-top: 1px solid var(--rule);
+            }
+
+            .gallery {
+                padding: 60px 28px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto auto;
+            }
+
+            .g-item.tall {
+                grid-row: span 1;
+                height: 280px;
+            }
+
+            .g-item {
+                height: 220px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .nav-links {
+                display: none;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── NAV ── -->
+    <nav class="fade fade-1">
+        <div class="nav-logo">
+            <img src="HeartVaseLOGO.png" alt="Element Vases" />
+            <span class="nav-brand">Element Vases</span>
+        </div>
+        <div class="nav-links">
+            <a href="#">Collection</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </div>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+        <div class="hero-text">
+            <p class="hero-eyebrow fade fade-2">Heart Collection — 2025</p>
+            <h1 class="hero-title fade fade-3">
+                Sculpted<br />
+                <em>in</em><br />
+                Form
+            </h1>
+            <p class="hero-sub fade fade-4">
+                Where geometry meets emotion. Each piece is crafted to hold both flowers and feeling — a permanent
+                sculpture for the modern interior.
+            </p>
+            <a href="#product" class="hero-cta fade fade-5">Explore the Piece</a>
+        </div>
+        <div class="hero-visual">
+            <img src="HeroHeader.jpg" alt="Pottery craftsmanship" />
+        </div>
+    </section>
+
+    <!-- ── MARQUEE ── -->
+    <div class="marquee-strip">
+        <div class="marquee-inner">
+            <span>The Heart Vase</span><span class="dot">◆</span>
+            <span>Matte White Ceramic</span><span class="dot">◆</span>
+            <span>3D Printed to Order</span><span class="dot">◆</span>
+            <span>Element Vases Studio</span><span class="dot">◆</span>
+            <span>Heart Collection 2025</span><span class="dot">◆</span>
+            <span>Rotate &amp; Explore in 3D</span><span class="dot">◆</span>
+            <span>The Heart Vase</span><span class="dot">◆</span>
+            <span>Matte White Ceramic</span><span class="dot">◆</span>
+            <span>3D Printed to Order</span><span class="dot">◆</span>
+            <span>Element Vases Studio</span><span class="dot">◆</span>
+            <span>Heart Collection 2025</span><span class="dot">◆</span>
+            <span>Rotate &amp; Explore in 3D</span><span class="dot">◆</span>
+        </div>
+    </div>
+
+    <!-- ── PRODUCT ── -->
+    <section class="product" id="product">
+        <div class="viewer-col">
+            <model-viewer src="HeartVaseTexture.glb" poster="HeartVase.png" alt="Heart Vase interactive 3D model"
+                shadow-intensity="0.8" exposure="0.9" camera-controls auto-rotate auto-rotate-delay="1000"
+                rotation-per-second="18deg" ar>
+            </model-viewer>
+            <p class="drag-hint">Drag to Rotate</p>
+        </div>
+
+        <div class="info-col">
+            <p class="product-number">No. 001 — Heart Collection</p>
+            <h2 class="product-name">
+                The Heart
+                <em>Vase</em>
+            </h2>
+            <div class="product-divider"></div>
+            <p class="product-desc">
+                Two forms. One heart. This sculptural vessel is born from the idea that objects around us can carry
+                meaning beyond function. The negative space between the two interlocking bodies forms a perfect heart —
+                visible only when you pause to look.
+            </p>
+
+            <div class="specs">
+                <div class="spec-row">
+                    <span class="key">Material</span>
+                    <span class="val">Ceramic with Matte Glaze</span>
+                </div>
+                <div class="spec-row">
+                    <span class="key">Dimensions</span>
+                    <span class="val">10″ H × 5″ W</span>
+                </div>
+                <div class="spec-row">
+                    <span class="key">Weight</span>
+                    <span class="val">2.0 lbs</span>
+                </div>
+                <div class="spec-row">
+                    <span class="key">Finish</span>
+                    <span class="val">Matte White</span>
+                </div>
+                <div class="spec-row">
+                    <span class="key">Production</span>
+                    <span class="val">3D Printed to Order</span>
+                </div>
+            </div>
+
+            <div class="price-line">
+                <span class="price-amount">$145</span>
+                <span class="price-currency">USD</span>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn-add">Add to Cart</button>
+                <button class="btn-save">♡ Save</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── GALLERY ── -->
+    <section class="gallery">
+        <div class="gallery-header">
+            <h2 class="gallery-title">The Craft Behind<br /><em>the Form</em></h2>
+            <span class="gallery-label">Studio &amp; Process</span>
+        </div>
+
+        <div class="gallery-grid">
+            <div class="g-item tall">
+                <img src="HeartVase.png" alt="Heart Vase full product" />
+                <span class="caption">Product — 2025</span>
+            </div>
+            <div class="g-item">
+                <img src="HeroHeader.jpg" alt="Pottery studio" style="object-position: center 30%;" />
+                <span class="caption">Studio Process</span>
+            </div>
+            <div class="g-item">
+                <img src="HeartVase.png" alt="Heart Vase detail" style="object-position: top center;" />
+                <span class="caption">Detail View</span>
+            </div>
+            <div class="g-item" style="grid-column: span 2;">
+                <img src="HeroHeader.jpg" alt="Hands at the wheel" style="object-position: center 60%;" />
+                <span class="caption">Craftsmanship</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+        <span class="footer-brand">Element Vases</span>
+        <span class="footer-copy">&copy; 2025 Element Vases Studio — All rights reserved</span>
+    </footer>
+
+</body>
+
+</html>
